@@ -1,0 +1,129 @@
+# Estudo de viabilidade: modelo aberto de "voz do criador"
+
+Data: 2026-12-08. Fase 0 (estudo, sem GPU e sem custo).
+
+## Pergunta
+
+Um modelo pequeno e aberto (~4B, rodando num Mac) consegue escrever ganchos, roteiros e legendas
+**no estilo de um criador específico**, em português, melhor do que só mandar exemplos no prompt?
+
+## Restrição de dados (importante)
+
+- A autorização da Anthropic (ver `~/llm-learning/docs/autorizacao-anthropic.md`) cobre **só tutoria**.
+  Este projeto **não pode usar o Claude** para gerar dados de treino, sem nova autorização por escrito.
+- Professor e juiz devem ser modelos abertos (ex.: Qwen3.6-35B-A3B, Apache 2.0, via Kaggle).
+- Nada de raspar conteúdo de criadores: termos das plataformas e direito autoral.
+
+## O que a literatura diz (artigos lidos na íntegra)
+
+### 1. Catch Me If You Can? Not Yet (EMNLP 2025 Findings, arXiv 2509.14543)
+- Teste com ~400 autores e mais de 40 mil gerações por modelo, usando GPT-4o, Gemini 2.0 Flash, Gemma 3 27B, DeepSeek V3 e Llama 4.
+  Só compara 5 exemplos no prompt contra nenhum. **Não testa fine-tuning.**
+- Texto estruturado (notícia, e-mail) os modelos imitam bem. **Texto informal (blog, fórum) eles imitam mal.**
+  - Blog, acurácia de atribuição top-5 do GPT-4o: 39%.
+  - Verificação de autoria: cerca de 19%.
+- Mais exemplos, de 2 até 10, mudam "muito pouco".
+- Escolher exemplos do mesmo assunto **piora** a imitação. Por exemplo, no Enron a atribuição cai de 69 para 36.
+- Detector de IA: quase toda saída é marcada como IA.
+- Métricas usadas:
+  - atribuição e verificação de autoria com classificadores (Longformer, ModernBERT);
+  - distância de estilo com LIWC e WritePrints;
+  - GPTZero.
+
+### 2. Small Is Enough (CIIS 2026, arXiv 2607.29238)
+- LoRA em Qwen2.5 de 0,5B a 7B para reescrever texto "com cara de IA" no estilo de **um** autor.
+  - Dados: 487 parágrafos, 1.242 pares de treino.
+  - Configuração: rank 8, alpha 16, lr 2e-4, 3 épocas, perda só na resposta.
+- O treino levou de 10 a 68 minutos numa GPU de notebook. O autor chama o 3B de "ponto ideal".
+- **Mas** a pontuação de autoria ficou perto do acaso (0,51 a 0,53). Os próprios autores dizem que o ganho foi
+  "naturalizar" o texto, não recuperar o estilo.
+- Não tem linha de base sem treino nem comparação com exemplos no prompt.
+
+### 3. Theory-Grounded Evaluation (ICML 2026 workshop, arXiv 2604.26460)
+- Usa 50 autores de blog e o Qwen3 32B, testando 4 métodos sem treino: sem personalização, 5 exemplos,
+  extrair perfil de estilo e contrastivo.
+- Na métrica de autoria (LUAR) **todos ficam abaixo do piso entre autores diferentes** (0,48 a 0,51 contra 0,626).
+  O texto real do autor dá 0,756.
+- **Juiz LLM engana:** o método "perfil" tirou nota de traços **maior que o próprio autor** (0,54 contra 0,43).
+  Ou seja, o juiz mede se a instrução foi seguida, não autoria.
+- As métricas quase não se correlacionam entre si (r ≈ 0,01 a 0,07).
+- Contaminação: dar a primeira frase do alvo no prompt infla o resultado.
+
+### Conclusões que valem para nós
+1. **Ninguém comparou, na mesma métrica, exemplos no prompt contra LoRA contra LoRA mais preferência (DPO).**
+   É uma lacuna real e um bom resultado para publicar.
+2. **Avaliação é a parte difícil.** É preciso:
+   - piso e teto calibrados (texto real do autor contra texto de outros autores);
+   - métrica de autoria que não seja juiz LLM;
+   - juiz LLM só como critério secundário (qualidade e fatos).
+3. Tudo isso foi feito em inglês. **Não há nada em português**, nem em formatos de criador
+   (gancho, roteiro curto, legenda). Esse é o espaço vazio.
+4. Texto informal é o caso difícil, e texto de criador é informal. Melhoras serão modestas. Prometer pouco.
+
+## Concorrência aberta
+
+**writer-cli** (paperfoot, MIT, Rust): faz LoRA no MLX sobre os textos do usuário, com Gemma 4 26B-A4B (download de 17 GB).
+- Resultado do próprio rascunho: o LoRA sozinho fechou só **~5%** da distância de estilo (0,306 para 0,290).
+  Gerar vários candidatos e ranquear levou a ~35%.
+- O DPO contra reescritas de IA aparece no README, mas não tem resultado publicado (o commit diz que ficou bloqueado).
+- Não tem comparação com exemplos no prompt nem avaliação humana. Repositório com 0 estrelas e parado desde abr/2026.
+- Lição: **ranquear candidatos rendeu mais que o LoRA**. É preciso testar isso também.
+- Também existem Writekin (QLoRA no MLX) e ferramentas de voz/áudio (Voicebox, OmniVoice), que são outro problema.
+
+Nosso diferencial possível:
+- português;
+- formatos de criador;
+- modelo de 4B que roda em qualquer Mac;
+- **avaliação rigorosa e publicada**.
+
+## Dados disponíveis
+
+| Fonte | Licença | Uso |
+|---|---|---|
+| YouTube-Commons (PleIAs, ~2 mi vídeos, transcrições) | CC-BY (4.0 no card; checar) | Avaliação: cada canal é um "autor". Tem português, mas a etiqueta de idioma erra com frequência, então é preciso filtrar. Exige crédito ao canal. |
+| Textos do próprio usuário (exportação dele) | Dele | Treino do adaptador pessoal, só na máquina dele. |
+| Sintéticos do professor aberto | Apache 2.0 | Adaptador base de "escrita para redes". |
+
+Usar canais reais **só para avaliação de pesquisa, com crédito**. O produto treina apenas com textos do próprio usuário.
+Não publicar adaptadores que imitam criadores reais.
+
+## Riscos
+
+- **Personificação:** um modelo que imita alguém pode ser usado para se passar pela pessoa. Mitigações:
+  - o produto treina só com textos que o próprio usuário fornece;
+  - não distribuir adaptadores de terceiros;
+  - aviso de uso.
+- **Métrica de autoria em português:** o LUAR foi treinado em Reddit em inglês. Plano B: classificador de n-gramas de caracteres
+  (independe de idioma), mais um codificador multilíngue.
+- **Ganho pequeno:** a literatura sugere ganhos modestos. O valor pode estar mais no benchmark do que no modelo.
+- **Foco:** disputa tempo e cota de GPU do Kaggle com o tutor.
+
+## Recomendação
+
+**Seguir, começando pela avaliação, não pelo treino.** Fase 1:
+1. Montar o conjunto de avaliação em português: 20 a 30 canais do YouTube-Commons, com textos de treino e de teste
+   separados por vídeo inteiro.
+2. Métricas:
+   - atribuição de autoria por n-gramas, com piso e teto calibrados;
+   - fidelidade ao conteúdo;
+   - juiz aberto só para qualidade e fatos.
+3. Escada de comparação no Qwen3.5-4B, mesmo conjunto e mesma métrica:
+   - sem exemplos;
+   - 5 exemplos aleatórios do autor;
+   - LoRA por autor;
+   - LoRA mais ranqueamento de N candidatos;
+   - depois, DPO contra a saída genérica do modelo.
+4. Critério de seguir para produto: o LoRA (ou o ranqueamento) superar os 5 exemplos no prompt com folga clara.
+   Se não superar, o produto vira só "exemplos no prompt mais ranqueamento", sem treino, o que é mais simples.
+
+Custo estimado da Fase 1: zero (Mac mais Kaggle).
+
+## Fontes
+
+- https://arxiv.org/abs/2509.14543
+- https://arxiv.org/abs/2607.29238
+- https://arxiv.org/abs/2604.26460
+- https://github.com/paperfoot/writer-cli
+- https://huggingface.co/datasets/PleIAs/YouTube-Commons
+- Leitura complementar (só resumos): OPPU (arXiv 2402.04401), MTA (2511.20072), Profile-to-PEFT (2510.16282),
+  "Does Every User Need a Private LoRA?" (2610.02353), CARD (2601.06352), LLMPopcorn (2502.12945).

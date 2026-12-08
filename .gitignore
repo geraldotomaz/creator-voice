@@ -1,0 +1,7 @@
+.env
+.venv/
+modelos/
+dados/
+resultados/
+adaptadores/
+__pycache__/
