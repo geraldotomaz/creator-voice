@@ -13,7 +13,7 @@ INST = re.compile(r"\b(tv|news|noticias|canal|radio|universit|univ|institut|scho
 
 
 def carregar():
-    df = pd.concat(pd.read_parquet(f) for f in glob.glob(str(RAIZ / "dados/textos/*.parquet"))).drop_duplicates("video_id")
+    df = pd.concat(pd.read_parquet(f) for f in glob.glob(str(RAIZ / "dados/textos*/*.parquet"))).drop_duplicates("video_id")
     return df[(df.word_count >= 150) & (df.word_count <= 3000)]
 
 

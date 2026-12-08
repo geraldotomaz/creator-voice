@@ -7,6 +7,8 @@ from huggingface_hub import HfFileSystem
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "dados/textos"
+import os as _os
+if _os.environ.get("SAIDA_TEXTOS"): SAIDA = RAIZ / _os.environ["SAIDA_TEXTOS"]
 COLS = ["video_id", "video_link", "title", "text", "channel", "channel_id", "date",
         "license", "original_language", "transcription_language", "word_count"]
 

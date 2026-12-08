@@ -152,3 +152,33 @@ Varredura dos metadados dos 439 arquivos (`avaliacao/mapear_canais.py`), contand
 
 - **Não há português original**: vídeos em pt só aparecem traduzidos. O português precisa de outra fonte.
 - 373 canais bilíngues (≥10 vídeos em duas línguas): en+fr 105, en+es 79, de+en 62. Dá para o teste de transferência entre línguas.
+
+## Fase 1: conjunto de avaliação e régua de autoria (2026-12-08)
+
+Autores escolhidos à mão entre canais de uma pessoa só (`avaliacao/autores.json`), depois de um pré-filtro
+(`avaliacao/pre_filtro.py`: fala em 1ª pessoa do singular, nome que não soa a instituição). Ficaram de fora
+TVs, governos, universidades, empresas e canais com vários apresentadores.
+
+| Língua | Autores | Vídeos de treino | Vídeos de teste |
+|---|---|---|---|
+| en | 16 | 549 | 80 |
+| fr | 12 | 427 | 60 |
+| es | 12 | 294 | 60 |
+
+Separação por vídeo inteiro: 5 vídeos de teste por autor, até 40 de treino (`avaliacao/montar_avaliacao.py`).
+Espanhol: muitos canais grandes são noticiário; foi preciso uma segunda rodada só de espanhol.
+
+Régua (`avaliacao/regua.py`): n-gramas de caracteres (2 a 4) com regressão logística, em trechos de 200 palavras
+(o tamanho de um roteiro curto). Versão "estilo" mascara palavras de conteúdo e mantém as 300 mais frequentes,
+para não premiar só o assunto.
+
+| Língua | Piso (acaso) | Teto top-1, completo | Teto top-1, estilo | Teto top-3, estilo |
+|---|---|---|---|---|
+| en | 6,2% | 95,2% | 83,4% | 94,3% |
+| es | 8,3% | 93,3% | 84,1% | 97,6% |
+| fr | 8,3% | 90,7% | 79,6% | 95,1% |
+
+Leitura: a régua separa bem o texto real de cada autor (80 a 95% contra 6 a 8% do acaso), inclusive só pelo
+estilo. Há folga larga entre piso e teto para medir quanto cada método se aproxima do autor.
+Cuidado: transcrições automáticas têm marcas do reconhecimento de voz de cada canal; o texto gerado não terá,
+o que pode baixar a nota de todos os métodos por igual. Comparar métodos entre si, sempre na mesma régua.
