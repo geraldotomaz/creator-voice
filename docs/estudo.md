@@ -133,3 +133,22 @@ Custo estimado da Fase 1: zero (Mac mais Kaggle).
 - https://huggingface.co/datasets/PleIAs/YouTube-Commons
 - Leitura complementar (só resumos): OPPU (arXiv 2402.04401), MTA (2511.20072), Profile-to-PEFT (2510.16282),
   "Does Every User Need a Private LoRA?" (2610.02353), CARD (2601.06352), LLMPopcorn (2502.12945).
+
+## Fase 1: mapeamento do YouTube-Commons (2026-12-08)
+
+Varredura dos metadados dos 439 arquivos (`avaliacao/mapear_canais.py`), contando só transcrições originais
+(língua da transcrição igual à do vídeo) e vídeos com pelo menos 150 palavras.
+
+| Língua | Vídeos originais | Canais com ≥20 vídeos | ≥40 vídeos |
+|---|---|---|---|
+| en | 2.183.071 | 12.955 | 6.425 |
+| fr | 155.350 | 915 | 432 |
+| es | 164.994 | 755 | 326 |
+| de | 42.796 | 280 | 114 |
+| it | 36.062 | 240 | 98 |
+| ru | 33.329 | 108 | 37 |
+| nl | 28.938 | 89 | 37 |
+| **pt** | **0** | 0 | 0 |
+
+- **Não há português original**: vídeos em pt só aparecem traduzidos. O português precisa de outra fonte.
+- 373 canais bilíngues (≥10 vídeos em duas línguas): en+fr 105, en+es 79, de+en 62. Dá para o teste de transferência entre línguas.
