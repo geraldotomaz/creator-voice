@@ -10,10 +10,9 @@ melhor do que só mandar exemplos no prompt?
 
 ## Restrição de dados (importante)
 
-- A primeira autorização da Anthropic cobre só tutoria. O usuário informou em 2026-12-08 que a Anthropic
-  também autorizou este projeto. **Pendente:** registrar o texto da aprovação em `docs/autorizacao-anthropic.md`,
-  com escopo e condições, antes de qualquer geração com o Claude.
-- Até lá, professor e juiz abertos (ex.: Qwen3.6-35B-A3B, Apache 2.0, via Kaggle).
+- A Anthropic aprovou este projeto pela Seção D.4, inclusive para uso comercial. Escopo e condições em
+  `docs/autorizacao-anthropic.md`. O Claude pode ser professor, gerador de dados e juiz.
+- Atenção à condição de direitos sobre conteúdo de terceiros: treino só com dados do usuário, sintéticos ou de licença aberta.
 - Nada de raspar conteúdo de criadores: termos das plataformas e direito autoral.
 
 ## O que a literatura diz (artigos lidos na íntegra)
