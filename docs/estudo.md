@@ -5,13 +5,15 @@ Data: 2026-12-08. Fase 0 (estudo, sem GPU e sem custo).
 ## Pergunta
 
 Um modelo pequeno e aberto (~4B, rodando num Mac) consegue escrever ganchos, roteiros e legendas
-**no estilo de um criador específico**, em português, melhor do que só mandar exemplos no prompt?
+**no estilo de um criador específico**, em várias línguas (pt, en, es como núcleo; fr e de se houver dados),
+melhor do que só mandar exemplos no prompt?
 
 ## Restrição de dados (importante)
 
-- A autorização da Anthropic (ver `~/llm-learning/docs/autorizacao-anthropic.md`) cobre **só tutoria**.
-  Este projeto **não pode usar o Claude** para gerar dados de treino, sem nova autorização por escrito.
-- Professor e juiz devem ser modelos abertos (ex.: Qwen3.6-35B-A3B, Apache 2.0, via Kaggle).
+- A primeira autorização da Anthropic cobre só tutoria. O usuário informou em 2026-12-08 que a Anthropic
+  também autorizou este projeto. **Pendente:** registrar o texto da aprovação em `docs/autorizacao-anthropic.md`,
+  com escopo e condições, antes de qualquer geração com o Claude.
+- Até lá, professor e juiz abertos (ex.: Qwen3.6-35B-A3B, Apache 2.0, via Kaggle).
 - Nada de raspar conteúdo de criadores: termos das plataformas e direito autoral.
 
 ## O que a literatura diz (artigos lidos na íntegra)
@@ -56,8 +58,9 @@ Um modelo pequeno e aberto (~4B, rodando num Mac) consegue escrever ganchos, rot
    - piso e teto calibrados (texto real do autor contra texto de outros autores);
    - métrica de autoria que não seja juiz LLM;
    - juiz LLM só como critério secundário (qualidade e fatos).
-3. Tudo isso foi feito em inglês. **Não há nada em português**, nem em formatos de criador
-   (gancho, roteiro curto, legenda). Esse é o espaço vazio.
+3. Tudo isso foi feito **só em inglês** e só em blog, e-mail e notícia. Não há avaliação de imitação de estilo
+   **multilíngue**, nem em formatos de criador (gancho, roteiro curto, legenda). Esse é o espaço vazio.
+   Pergunta nova que ninguém respondeu: o estilo de um criador que fala duas línguas se transfere entre elas?
 4. Texto informal é o caso difícil, e texto de criador é informal. Melhoras serão modestas. Prometer pouco.
 
 ## Concorrência aberta
@@ -71,7 +74,7 @@ Um modelo pequeno e aberto (~4B, rodando num Mac) consegue escrever ganchos, rot
 - Também existem Writekin (QLoRA no MLX) e ferramentas de voz/áudio (Voicebox, OmniVoice), que são outro problema.
 
 Nosso diferencial possível:
-- português;
+- multilíngue (pt, en, es e mais);
 - formatos de criador;
 - modelo de 4B que roda em qualquer Mac;
 - **avaliação rigorosa e publicada**.
@@ -80,7 +83,7 @@ Nosso diferencial possível:
 
 | Fonte | Licença | Uso |
 |---|---|---|
-| YouTube-Commons (PleIAs, ~2 mi vídeos, transcrições) | CC-BY (4.0 no card; checar) | Avaliação: cada canal é um "autor". Tem português, mas a etiqueta de idioma erra com frequência, então é preciso filtrar. Exige crédito ao canal. |
+| YouTube-Commons (PleIAs, ~2 mi vídeos, transcrições) | CC-BY (4.0 no card; checar) | Avaliação: cada canal é um "autor". 71% em inglês; tem pt, es, fr, de, ru. A etiqueta de idioma erra com frequência, então é preciso reidentificar o idioma com um identificador próprio (ex.: GlotLID ou fastText lid.176). Usar só transcrições originais, nunca as traduzidas automaticamente (a tradução apaga o estilo). Exige crédito ao canal. |
 | Textos do próprio usuário (exportação dele) | Dele | Treino do adaptador pessoal, só na máquina dele. |
 | Sintéticos do professor aberto | Apache 2.0 | Adaptador base de "escrita para redes". |
 
@@ -93,16 +96,19 @@ Não publicar adaptadores que imitam criadores reais.
   - o produto treina só com textos que o próprio usuário fornece;
   - não distribuir adaptadores de terceiros;
   - aviso de uso.
-- **Métrica de autoria em português:** o LUAR foi treinado em Reddit em inglês. Plano B: classificador de n-gramas de caracteres
-  (independe de idioma), mais um codificador multilíngue.
+- **Métrica de autoria multilíngue:** o LUAR foi treinado em Reddit em inglês. Métrica principal: classificador de
+  n-gramas de caracteres treinado por idioma (independe de língua), com piso e teto calibrados em cada idioma.
+  Secundária: codificador multilíngue de estilo, se houver um validado; senão, validar o nosso nos dados humanos.
+- **Desequilíbrio de idiomas:** inglês domina o YouTube-Commons. Fixar a mesma quantidade de canais por idioma
+  e reportar resultado por idioma, nunca só a média.
 - **Ganho pequeno:** a literatura sugere ganhos modestos. O valor pode estar mais no benchmark do que no modelo.
 - **Foco:** disputa tempo e cota de GPU do Kaggle com o tutor.
 
 ## Recomendação
 
 **Seguir, começando pela avaliação, não pelo treino.** Fase 1:
-1. Montar o conjunto de avaliação em português: 20 a 30 canais do YouTube-Commons, com textos de treino e de teste
-   separados por vídeo inteiro.
+1. Montar o conjunto de avaliação multilíngue: ~10 canais por idioma (pt, en, es; fr e de se houver),
+   transcrições originais, textos de treino e de teste separados por vídeo inteiro.
 2. Métricas:
    - atribuição de autoria por n-gramas, com piso e teto calibrados;
    - fidelidade ao conteúdo;
@@ -113,6 +119,7 @@ Não publicar adaptadores que imitam criadores reais.
    - LoRA por autor;
    - LoRA mais ranqueamento de N candidatos;
    - depois, DPO contra a saída genérica do modelo.
+   - extra: canais bilíngues, treinar com uma língua e testar na outra.
 4. Critério de seguir para produto: o LoRA (ou o ranqueamento) superar os 5 exemplos no prompt com folga clara.
    Se não superar, o produto vira só "exemplos no prompt mais ranqueamento", sem treino, o que é mais simples.
 
