@@ -26,7 +26,7 @@ def coletar(fs, p, autores):
     alvo = SAIDA / Path(p).name
     if not alvo.exists():
         t = pq.read_table(fs.open(p))
-        m = pc.and_(pc.is_in(t["author_id"], value_set=pa.array(sorted(autores))),
+        m = pc.and_(pc.is_in(t["author_id"].cast(pa.string()), value_set=pa.array(sorted(autores), type=pa.string())),
                     pc.and_(pc.greater_equal(t["text_length"], MIN_CHARS), pc.less_equal(t["text_length"], MAX_CHARS)))
         pq.write_table(t.filter(m), alvo)
     return p
@@ -44,7 +44,7 @@ def main(passo):
         print(len(c), "autores;", (c.n >= 40).sum(), "com >=40 posts;", (c.n >= 100).sum(), "com >=100")
     else:
         c = pd.read_parquet(SAIDA / "contagem.parquet")
-        cands = sorted(c.index[(c.n >= 60) & (c.blogs <= 2)])  # autor com muitos posts, poucos blogs
+        cands = sorted(c.index[c.n >= 60])  # "blogs" do passo 1 soma por arquivo e não serve; o filtro de blogs fica para depois da coleta
         autores = random.Random(7).sample(cands, min(80, len(cands)))
         json.dump(autores, open(SAIDA / "autores.json", "w"))
         with ThreadPoolExecutor(3) as ex:

@@ -56,8 +56,9 @@ def pontuar(modelo, masc, textos, autores):
 
 
 def main():
-    res = {}
-    for lingua in sys.argv[1:] or ["en", "es", "fr"]:
+    arq = RAIZ / "resultados/regua_calibracao.json"
+    res = json.load(open(arq)) if arq.exists() else {}
+    for lingua in sys.argv[1:] or ["en", "es", "fr", "pt"]:
         for versao in ["completo", "estilo"]:
             modelo, masc, linhas = treinar(lingua, versao)
             te = [(a["autor"], t) for a in linhas if a["parte"] == "teste" for t in trechos(a["texto"], maximo=3)]
@@ -68,7 +69,7 @@ def main():
                                             prob_media_autor=round(prob.mean(), 3))
     print(json.dumps(res, indent=1, ensure_ascii=False))
     (RAIZ / "resultados").mkdir(exist_ok=True)
-    json.dump(res, open(RAIZ / "resultados/regua_calibracao.json", "w"), indent=1)
+    json.dump(res, open(arq, "w"), indent=1)
 
 
 if __name__ == "__main__":

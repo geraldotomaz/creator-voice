@@ -182,3 +182,21 @@ Leitura: a régua separa bem o texto real de cada autor (80 a 95% contra 6 a 8% 
 estilo. Há folga larga entre piso e teto para medir quanto cada método se aproxima do autor.
 Cuidado: transcrições automáticas têm marcas do reconhecimento de voz de cada canal; o texto gerado não terá,
 o que pode baixar a nota de todos os métodos por igual. Comparar métodos entre si, sempre na mesma régua.
+
+## Fase 1: português pelo BlogSet-BR (2026-12-08)
+
+- Fonte: BlogSet-BR (Apache 2.0). O site da PUCRS recusou o download automático (403), então usei o espelho
+  `eduagarcia/blogset-br` no Hugging Face (o card do espelho não traz licença; vale a da obra original).
+- Contagem: 575.922 autores; 245 com 60 posts ou mais (entre 900 e 18.000 caracteres). Sorteei 80 e escolhi à mão 12
+  com texto de cara autoral. Ficaram de fora portais, repostadores, spam e anúncios (`avaliacao/montar_pt.py`).
+- Cada autor escreve em vários blogs (`author_id` é a pessoa, então isso não atrapalha a autoria).
+- Limpeza: tira HTML e código de anúncio, remove posts repetidos e posts em outra língua.
+- **Ressalva:** blog mistura texto próprio com texto copiado (crônica de terceiros, corrente, notícia). O português é
+  mais ruidoso que as transcrições e não é o mesmo formato (blog, não fala). Compare pt com os outros idiomas com cuidado.
+
+| Língua | Autores | Piso | Teto (texto completo) | Teto (só estilo) | Top-3 (só estilo) |
+|---|---|---|---|---|---|
+| pt | 12 | 8% | 87% | 64% | 84% |
+
+O teto só de estilo em pt (64%) fica abaixo de en/es/fr (80 a 84%): esperado pelo ruído e pela falta das marcas de
+canal que as transcrições têm. Ainda assim há folga grande sobre o acaso para comparar métodos.
