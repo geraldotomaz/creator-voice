@@ -25,7 +25,7 @@ def sem_copia(texto, conhecidos):
 def main():
     calib = json.load(open(RAIZ / "resultados/regua_calibracao.json"))
     res = {}
-    for metodo_dir in sorted((RAIZ / "resultados/geracoes").iterdir()):
+    for metodo_dir in sorted((RAIZ / __import__("os").environ.get("GERACOES", "resultados/geracoes")).iterdir()):
         for arq in sorted(metodo_dir.glob("*.jsonl")):
             lin = arq.stem
             g = [json.loads(l) for l in open(arq)]
@@ -48,7 +48,7 @@ def main():
                     top3=round(top3.mean(), 3), piso=c["piso_top1"], teto=c["teto_top1"],
                     fechou_do_gap=round((top1.mean() - c["piso_top1"]) / (c["teto_top1"] - c["piso_top1"]), 3),
                     copia=round(sum(copias) / len(copias), 3))
-    json.dump(res, open(RAIZ / "resultados/pontuacao.json", "w"), indent=1)
+    json.dump(res, open(RAIZ / __import__("os").environ.get("SAIDA_PONTOS", "resultados/pontuacao.json"), "w"), indent=1)
     for k, v in res.items():
         print(f"{k:22} n={v['textos']:3} top1={v['top1']:.2f} top3={v['top3']:.2f} piso={v['piso']:.2f} teto={v['teto']:.2f} gap={v['fechou_do_gap']:+.0%} cópia={v['copia']:.0%}")
 

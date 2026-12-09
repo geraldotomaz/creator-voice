@@ -218,3 +218,23 @@ do autor são **retirados antes de pontuar**, e a taxa de cópia é medida à pa
   retirando as cópias, o resto ainda é reconhecido como do autor: ele pega estilo de verdade.
 - **Barra para o LoRA:** chegar perto do 5-shot **sem** colar exemplos no prompt e com cópia bem menor.
   Cópia passa a ser métrica oficial: reciclar frases dos roteiros antigos é defeito para o produto.
+
+## Escada, degraus 2 e 3: LoRA e "Claude planeja + LoRA escreve" (2026-12-09)
+
+LoRA por autor (QLoRA r=16, alpha=32, 2 épocas), treinado no Kaggle (T4) só com os textos de treino do
+autor; 3 autores por língua (12). Na geração, o LoRA recebe o mesmo pedido do 0-shot (sem exemplos).
+No degrau 3, o Claude Sonnet 5.5 (Bedrock) faz um esqueleto de conteúdo só a partir do título.
+Comparação nos mesmos 12 autores (5 textos cada, 15 por língua), régua de estilo, cópias de 5+ palavras retiradas.
+
+| Método | en | es | fr | pt | Média | Cópia (5+ palavras) |
+|---|---|---|---|---|---|---|
+| 0-shot | −8% | 30% | −12% | 9% | 5% | 0–1% |
+| 5-shot | 10% | 55% | 33% | 58% | 39% | 30–57% |
+| **LoRA** | 77% | 61% | 52% | 54% | **61%** | 2–18% |
+| **Esqueleto do Claude + LoRA** | 81% | 63% | 64% | 75% | **71%** | 0–20% |
+
+- **O LoRA bate o 5-shot** sem exemplos no prompt e copiando muito menos. O esqueleto do Claude soma mais.
+- Treino por autor: 3 a 16 min na T4 (46 a 164 exemplos); no Mac de 16 GB não coube (swap e disco cheio).
+- **Ressalvas:** amostra pequena (15 textos por língua, 3 autores); a régua é estatística, não humana;
+  ainda falta a avaliação de qualidade (o texto faz sentido? é fiel ao tema?) e uma leitura humana.
+  Próximo: ampliar para todos os autores e medir qualidade com um juiz (conteúdo, não estilo).
