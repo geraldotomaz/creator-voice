@@ -16,6 +16,8 @@ BASE = "Qwen/Qwen3.5-4B"
 ARQ = sorted(glob.glob("/kaggle/input/**/autores.jsonl", recursive=True))[0]
 SAIDA = "/kaggle/working"
 EPOCAS, LR, RANK, ALPHA, ACUMULA = 2, 1e-4, 16, 32, 2
+CANDIDATOS, REPETICAO = 3, 1.1  # 3 opções para o ranqueamento; penalidade contra loops
+PARTE = os.environ.get("PARTE")  # "0" ou "1": metade dos autores em cada kernel
 LOG = open(f"{SAIDA}/treino.log", "a")
 tok = AutoTokenizer.from_pretrained(BASE)
 bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16,
@@ -48,8 +50,10 @@ feitos = set()
 if os.path.exists(f"{SAIDA}/geracoes.jsonl"):
     feitos = {(json.loads(l)["autor"], json.loads(l)["video_id"], json.loads(l)["metodo"]) for l in open(f"{SAIDA}/geracoes.jsonl")}
 
-for linha in open(ARQ):
+for i_autor, linha in enumerate(open(ARQ)):
     a = json.loads(linha)
+    if PARTE is not None and i_autor % 2 != int(PARTE):
+        continue
     t0 = time.time()
     modelo = AutoModelForCausalLM.from_pretrained(BASE, quantization_config=bnb, device_map={"": 0}, torch_dtype=torch.float16)
     modelo = prepare_model_for_kbit_training(modelo, use_gradient_checkpointing=True)
@@ -81,12 +85,15 @@ for linha in open(ARQ):
             if (a["autor"], teste["video_id"], metodo) in feitos:
                 continue
             x = tok(prompt(texto_usuario), return_tensors="pt", add_special_tokens=False).to("cuda")
+            n = CANDIDATOS if metodo == "lora" else 1
             with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
-                y = modelo.generate(**x, max_new_tokens=800, do_sample=True, temperature=0.7, top_p=0.8, top_k=20)
-            texto = tok.decode(y[0, x["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+                y = modelo.generate(**x, max_new_tokens=800, do_sample=True, temperature=0.7, top_p=0.8, top_k=20,
+                                    repetition_penalty=REPETICAO, num_return_sequences=n)
             with open(f"{SAIDA}/geracoes.jsonl", "a") as f:
-                f.write(json.dumps({"autor": a["autor"], "video_id": teste["video_id"], "lingua": a["lingua"],
-                                    "metodo": metodo, "texto": texto}, ensure_ascii=False) + "\n")
+                for amostra in range(n):
+                    texto = tok.decode(y[amostra, x["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+                    f.write(json.dumps({"autor": a["autor"], "video_id": teste["video_id"], "lingua": a["lingua"],
+                                        "metodo": metodo, "amostra": amostra, "texto": texto}, ensure_ascii=False) + "\n")
     log(f"  gerado em {(time.time()-t0)/60:.1f} min no total")
     del modelo, otim; torch.cuda.empty_cache()
 log("pronto")

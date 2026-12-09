@@ -238,3 +238,37 @@ Comparação nos mesmos 12 autores (5 textos cada, 15 por língua), régua de es
 - **Ressalvas:** amostra pequena (15 textos por língua, 3 autores); a régua é estatística, não humana;
   ainda falta a avaliação de qualidade (o texto faz sentido? é fiel ao tema?) e uma leitura humana.
   Próximo: ampliar para todos os autores e medir qualidade com um juiz (conteúdo, não estilo).
+
+## CORREÇÃO (2026-12-09): o "LoRA bate o 5-shot" não se sustenta
+
+Dois problemas na seção anterior:
+
+1. **Formato confundia a régua.** As transcrições automáticas do YouTube (en/es/fr) quase não têm pontuação nem
+   maiúsculas (0,01–0,3% de pontuação). O LoRA, treinado nelas, escreve igual; o 0-shot e o 5-shot pontuam
+   normalmente (~2%). A régua de n-gramas de caracteres premiava o formato. Nova versão "normal" da régua
+   (minúsculas, sem pontuação, conteúdo mascarado), 12 autores, cópias de 5+ palavras retiradas:
+
+   | Método | en | es | fr | pt | Média | Cópia |
+   |---|---|---|---|---|---|---|
+   | 0-shot | 48% | 30% | 12% | 16% | 27% | 0–1% |
+   | 5-shot | 78% | 56% | 76% | 63% | **68%** | 30–57% |
+   | LoRA | 80% | 62% | 51% | 30% | **56%** | 2–18% |
+   | Esqueleto + LoRA | 81% | 64% | 52% | 57% | **64%** | 0–20% |
+
+   Sem o efeito do formato, o 5-shot empata ou supera o LoRA em estilo; o LoRA só ganha em cópia.
+
+2. **Qualidade (juiz Claude Sonnet 5.5, só qualidade, n=60 por método, US$ 2,15):**
+
+   | Método | Nota (1–5) | Coerente | No tema | Sem invenção | Sem repetição | Publicável |
+   |---|---|---|---|---|---|---|
+   | 0-shot | 1,95 | 30% | 80% | 18% | 73% | 8% |
+   | 5-shot | 1,30 | 2% | 22% | 17% | 30% | 2% |
+   | LoRA | 1,05 | 2% | 23% | 43% | 2% | 0% |
+   | Esqueleto + LoRA | 1,27 | 10% | 48% | 52% | 15% | 0% |
+
+   **Nenhum método produz texto publicável.** O LoRA entra em loop quase sempre (98%). Causas prováveis: treino
+   em transcrição sem pontuação cortada a cada 400 palavras, geração sem penalidade de repetição, e o modelo de
+   4B. O juiz é exigente (até o 0-shot só tem 8% publicável), mas o quadro é claro.
+
+**Conclusão revisada:** ainda não sabemos se o LoRA vale. Antes de ampliar autores, consertar os dados de treino
+(texto pontuado) e a geração (penalidade de repetição), e exigir qualidade mínima junto com estilo.

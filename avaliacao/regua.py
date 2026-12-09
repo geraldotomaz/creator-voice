@@ -1,6 +1,8 @@
 """Régua de autoria por língua: classificador de n-gramas de caracteres treinado nos textos de treino.
 Mede o teto (trechos reais de teste do próprio autor) e o piso (acaso = 1/N).
-Duas versões: 'completo' e 'estilo' (palavras de conteúdo mascaradas, para não premiar só o assunto)."""
+Versões: 'completo'; 'estilo' (palavras de conteúdo mascaradas, para não premiar só o assunto); 'normal' (estilo
+sobre texto em minúsculas e sem pontuação, para não premiar o FORMATO: as transcrições automáticas do YouTube
+quase não têm pontuação, e um modelo treinado nelas copia esse formato)."""
 import json, re, sys
 from collections import Counter
 from pathlib import Path
@@ -30,6 +32,10 @@ class Mascara:
                       else ("N" if m.group(0).isdigit() else "x" * min(len(m.group(0)), 8)), t)
 
 
+def normalizar(t):
+    return " ".join(re.sub(r"[^\w\s]", " ", t.lower()).split())
+
+
 def carregar(lingua):
     return [json.loads(l) for l in open(RAIZ / f"dados/avaliacao/{lingua}.jsonl")]
 
@@ -37,7 +43,10 @@ def carregar(lingua):
 def treinar(lingua, versao):
     linhas = carregar(lingua)
     tr = [(a["autor"], t) for a in linhas if a["parte"] == "treino" for t in trechos(a["texto"], maximo=6)]
-    masc = Mascara([t for _, t in tr]) if versao == "estilo" else (lambda t: t)
+    if versao == "normal":
+        m = Mascara([normalizar(t) for _, t in tr]); masc = lambda t: m(normalizar(t))
+    else:
+        masc = Mascara([t for _, t in tr]) if versao == "estilo" else (lambda t: t)
     modelo = make_pipeline(TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True,
                                            min_df=2, max_features=200_000),
                            LogisticRegression(max_iter=3000, C=10))
@@ -59,7 +68,7 @@ def main():
     arq = RAIZ / "resultados/regua_calibracao.json"
     res = json.load(open(arq)) if arq.exists() else {}
     for lingua in sys.argv[1:] or ["en", "es", "fr", "pt"]:
-        for versao in ["completo", "estilo"]:
+        for versao in ["completo", "estilo", "normal"]:
             modelo, masc, linhas = treinar(lingua, versao)
             te = [(a["autor"], t) for a in linhas if a["parte"] == "teste" for t in trechos(a["texto"], maximo=3)]
             prob, top1, top3 = pontuar(modelo, masc, [t for _, t in te], [a for a, _ in te])

@@ -37,7 +37,7 @@ def main():
             copias = []
             for x in g:
                 x["texto"], c = sem_copia(x["texto"], conhecidos.get(x["autor"], set())); copias.append(c)
-            for versao in ["completo", "estilo"]:
+            for versao in ["completo", "estilo", "normal"]:
                 modelo, masc, _ = regua.treinar(lin, versao)
                 te = [(x["autor"], t) for x in g for t in regua.trechos(x["texto"], maximo=3)]
                 if not te:
