@@ -272,3 +272,47 @@ Dois problemas na seção anterior:
 
 **Conclusão revisada:** ainda não sabemos se o LoRA vale. Antes de ampliar autores, consertar os dados de treino
 (texto pontuado) e a geração (penalidade de repetição), e exigir qualidade mínima junto com estilo.
+
+## Rodada 2 do LoRA (2026-12-09)
+
+Mudanças em relação à rodada 1: dados com pontuação restaurada (Haiku), pedaços cortados em fim de frase,
+penalidade de repetição 1,1 e 3 candidatos por texto. Treino e geração no Kaggle (kernels `treino-cv-p0/p1`,
+24 autores). `lora2` = 1º candidato; `lora2_rerank` = o candidato com menos 8-gramas repetidos (critério que
+não usa a régua, para não ser circular). Montagem: `metodos/rodada2.py`.
+
+**Régua normalizada, cópia de 5 palavras retirada, os 12 autores da rodada 1** (média das 4 línguas):
+
+| Método | top-1 | Fechou do gap | Cópia | Repetição (8-gramas) |
+|---|---|---|---|---|
+| 0-shot | 0,27 | +27% | 0% | 0,01 |
+| 5-shot | 0,55 | +68% | 46% | 0,06 |
+| LoRA (rodada 1) | 0,48 | +56% | 10% | 0,60 |
+| esqueleto + LoRA (rodada 1) | 0,52 | +63% | 11% | 0,54 |
+| **LoRA (rodada 2)** | **0,71** | **+87%** | 8% | 0,11 |
+| esqueleto + LoRA (rodada 2) | 0,67 | +83% | 7% | 0,10 |
+| LoRA rodada 2, menos repetição de 3 | 0,71 | +86% | 8% | 0,03 |
+
+- Na régua, o LoRA da rodada 2 **passa o 5-shot** (+87% contra +68%) copiando 6× menos. Por língua: en/es/fr
+  chegam ou passam do teto (+97% a +108%); pt (blogs, sem restauração de pontuação) fica em +42%.
+- Passar do teto (gap > 100%) quer dizer que o texto gerado é mais "típico" do autor que os textos reais
+  guardados para teste: a régua satura. Daqui para cima ela não distingue mais métodos em en/es/fr.
+- Nos 24 autores o quadro se repete (en/es/fr +102% a +119%, pt +36% a +63%).
+
+**Qualidade (juiz Sonnet, 60 textos por método):**
+
+| Método | Nota (1–5) | Coerente | No tema | Sem invenção | Sem repetição | Usável |
+|---|---|---|---|---|---|---|
+| 0-shot | 1,95 | 30% | 80% | 18% | 73% | 8% |
+| 5-shot | 1,30 | 2% | 22% | 17% | 30% | 2% |
+| LoRA (rodada 1) | 1,05 | 2% | 23% | 43% | 2% | 0% |
+| LoRA (rodada 2) | 1,32 | 8% | 35% | 22% | 32% | 0% |
+| esqueleto + LoRA (rodada 2) | 1,55 | 15% | 60% | 22% | 40% | 2% |
+| LoRA rodada 2, menos repetição | 1,45 | 10% | 33% | 18% | 40% | 2% |
+
+- A repetição caiu muito (sem repetição: 2% → 32–40%), mas nada é publicável.
+- Leitura honesta: a **voz** está resolvida (abertura, bordões e ritmo do autor aparecem; ex.: "What's up,
+  Dapper Squad? It's your boy Darius..."), o **conteúdo** não. O pedido do teste é escrever sobre um vídeo
+  (episódio, produto, notícia) a partir só do título: sem os fatos, qualquer modelo inventa. Falta medir o
+  Claude na mesma tarefa para saber quanto disso é limite do 4B e quanto é limite do teste.
+- Próximo teste sugerido: dar os fatos (notas do criador ou esqueleto com fatos) e medir também o Claude como
+  referência de qualidade.
