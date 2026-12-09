@@ -13,8 +13,20 @@ PALAVRAS, EPOCAS, LOTE = 400, 2, 2
 
 
 def pedacos(texto, n=PALAVRAS):
-    p = texto.split()
-    return [" ".join(p[i:i + n]) for i in range(0, len(p), n) if len(p[i:i + n]) >= 120]
+    """Pedaços de ~n palavras que terminam em fim de frase (texto pontuado); sem pontuação, corta a cada n."""
+    import re
+    frases = [f for f in re.split(r"(?<=[.!?…])\s+", texto) if f.strip()]
+    if len(frases) < 3:
+        p = texto.split()
+        return [" ".join(p[i:i + n]) for i in range(0, len(p), n) if len(p[i:i + n]) >= 120]
+    saida, atual = [], []
+    for f in frases:
+        atual.append(f)
+        if sum(len(x.split()) for x in atual) >= n:
+            saida.append(" ".join(atual)); atual = []
+    if sum(len(x.split()) for x in atual) >= 120:
+        saida.append(" ".join(atual))
+    return saida
 
 
 def dados(lin, autor, linhas, pasta):
