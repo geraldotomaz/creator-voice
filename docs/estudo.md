@@ -200,3 +200,21 @@ o que pode baixar a nota de todos os métodos por igual. Comparar métodos entre
 
 O teto só de estilo em pt (64%) fica abaixo de en/es/fr (80 a 84%): esperado pelo ruído e pela falta das marcas de
 canal que as transcrições têm. Ainda assim há folga grande sobre o acaso para comparar métodos.
+
+## Escada, degraus 0 e 1: 0-shot e 5-shot no Qwen3.5-4B (2026-12-09)
+
+Cada método gera ~400 palavras sobre o título de cada texto de teste (5 por autor). A régua (só estilo)
+tenta reconhecer o autor. "Fecha o gap" = (acerto − acaso) / (teto − acaso). Os trechos copiados do material
+do autor são **retirados antes de pontuar**, e a taxa de cópia é medida à parte (`metodos/pontuar.py`).
+
+| Método | en | es | fr | pt | Cópia (5+ palavras) |
+|---|---|---|---|---|---|
+| 0-shot | 5% | 18% | 6% | 22% | 0% |
+| 5-shot (sem cópias de 8+ palavras) | 38% | 90% | 62% | 90% | |
+| 5-shot (sem cópias de 5+ palavras) | 30% | 76% | 48% | 90% | 26–54% |
+
+- O 0-shot fica perto do acaso: sem exemplos, o texto é genérico.
+- O 5-shot copia muito dos exemplos (até metade das palavras em sequências de 5+), mas, mesmo
+  retirando as cópias, o resto ainda é reconhecido como do autor: ele pega estilo de verdade.
+- **Barra para o LoRA:** chegar perto do 5-shot **sem** colar exemplos no prompt e com cópia bem menor.
+  Cópia passa a ser métrica oficial: reciclar frases dos roteiros antigos é defeito para o produto.

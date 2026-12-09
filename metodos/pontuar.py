@@ -6,7 +6,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "avaliacao"))
 import regua
 
-N_COPIA = 8  # sequência de 8 palavras igual ao material do autor conta como cópia
+N_COPIA = int(__import__("os").environ.get("N_COPIA", 8))  # sequência de N palavras igual ao material do autor conta como cópia
 
 
 def ngramas(palavras, n=N_COPIA):
