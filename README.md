@@ -101,8 +101,10 @@ python metodos/pontuar.py                  # score the generated texts
 ```
 
 Scripts that call Claude (`pontuar_textos.py`, `esqueleto.py`,
-`claude_fatos.py`, `juiz_qualidade.py`) **cost money**. Credentials come from
-`.env` (`ANTHROPIC_API_KEY`) or, through Amazon Bedrock, from your AWS session.
+`claude_fatos.py`, `juiz_qualidade.py`) **cost money**. They call Claude
+through Amazon Bedrock (`us-east-1`), with the credentials of your AWS session.
+Docstrings mention `~/llm-learning/.venv/bin/python` because the study shared
+that environment; `pip install -r requirements.txt` gives you the same.
 The Kaggle training reads a dataset that is private to the author: build
 `autores.jsonl` with `metodos/lora.py`, upload it as your own Kaggle dataset
 and change the `getomaz/...` ids before pushing the kernel.
@@ -118,8 +120,8 @@ and change the `getomaz/...` ids before pushing the kernel.
   (Apache-2.0).
 - **No adapters are published.** Models that imitate a real person's voice
   are trained only for measurement and are not released.
-- The goal is a tool a creator trains on **their own** content. Nothing here
-  scrapes platforms.
+- The goal is a tool a creator trains on **their own** content. Training data
+  never comes from scraping creators' platforms.
 
 ## Use of Claude outputs
 
