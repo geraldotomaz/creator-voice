@@ -1,8 +1,8 @@
 .env
 .venv/
-modelos/
-dados/
-resultados/
-adaptadores/
+models/
+data/
+results/
+adapters/
 __pycache__/
-resultados-*.log
+results-*.log

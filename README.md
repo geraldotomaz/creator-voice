@@ -37,7 +37,7 @@ Final test, all methods given the same 6–10 neutral facts of each video
 | Qwen3.5-4B + per-creator LoRA | +90% | 1.72 | 5% |
 
 What we learned (the full log, including mistakes we corrected, is in
-[docs/estudo.md](docs/estudo.md), in Portuguese):
+[docs/study.md](docs/study.md)):
 
 - **A per-creator LoRA does learn voice.** Without facts, LoRA round 2 closed
   87% of the gap against 68% for 5-shot prompting on the same 4B model, and
@@ -57,29 +57,29 @@ model with the creator's examples and competing on workflow instead.
 ## How it works
 
 ```
-avaliacao/   evaluation set and the authorship ruler
-metodos/     the methods being compared, the quality judge and the scoring
+evaluation/   evaluation set and the authorship ruler
+methods/     the methods being compared, the quality judge and the scoring
 docs/        the study log, market research notes, the data authorization
 ```
 
-- **Evaluation set** (`avaliacao/`). `mapear_canais.py` scans YouTube-Commons
+- **Evaluation set** (`evaluation/`). `map_channels.py` scans YouTube-Commons
   metadata for channels with original-language transcripts.
-  `pre_filtro.py` and `escolher.py` pick single-person channels (no TV,
-  governments or companies). `montar_avaliacao.py` splits each creator's videos
-  into train and test by whole video. `pontuar_textos.py` restores punctuation
+  `prefilter.py` and `choose_files.py` pick single-person channels (no TV,
+  governments or companies). `build_eval_set.py` splits each creator's videos
+  into train and test by whole video. `punctuate_texts.py` restores punctuation
   in automatic transcripts without changing words. Portuguese comes from
-  BlogSet-BR (`blogset.py`, `montar_pt.py`), because YouTube-Commons has no
+  BlogSet-BR (`blogset.py`, `build_pt.py`), because YouTube-Commons has no
   original Portuguese.
-- **Authorship ruler** (`avaliacao/regua.py`). A character n-gram TF-IDF +
+- **Authorship ruler** (`evaluation/ruler.py`). A character n-gram TF-IDF +
   logistic regression classifier per language, on 200-word chunks. The "normal"
   variant lowercases and strips punctuation so it can't reward transcript
   artifacts. On real held-out texts it gets roughly 65–95% top-1, depending on
   language and variant, against 6–8% chance.
-- **Methods** (`metodos/`). 0-shot and 5-shot prompting (`gerar_base.py`), a
+- **Methods** (`methods/`). 0-shot and 5-shot prompting (`generate_base.py`), a
   LoRA per creator (`lora.py` locally, `kaggle_lora.py` on a free Kaggle GPU),
-  "Claude plans, the small model writes" (`esqueleto.py`), and Claude with
-  facts (`claude_fatos.py`). `pontuar.py` runs the ruler and
-  `juiz_qualidade.py` the quality judge.
+  "Claude plans, the small model writes" (`outline.py`), and Claude with
+  facts (`claude_facts.py`). `score.py` runs the ruler and
+  `quality_judge.py` the quality judge.
 
 ## Running it
 
@@ -90,23 +90,22 @@ Requires Python 3.12. Local generation uses
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-python avaliacao/mapear_canais.py          # scan YouTube-Commons metadata
-python avaliacao/pre_filtro.py             # rank single-person channels
-python avaliacao/escolher.py               # pick channels and the files that hold their videos
-python avaliacao/baixar_textos.py          # read only those texts
-python avaliacao/montar_avaliacao.py       # build the train/test split
-python avaliacao/regua.py                  # fit the ruler, print floor and ceiling
-python metodos/gerar_base.py 0shot 5shot   # free, local generation
-python metodos/pontuar.py                  # score the generated texts
+python evaluation/map_channels.py             # scan YouTube-Commons metadata
+python evaluation/prefilter.py                # rank single-person channels
+python evaluation/choose_files.py             # pick channels and the files that hold their videos
+python evaluation/download_texts.py           # read only those texts
+python evaluation/build_eval_set.py           # build the train/test split
+python evaluation/ruler.py                    # fit the ruler, print floor and ceiling
+python methods/generate_base.py 0shot 5shot   # free, local generation
+python methods/score.py                       # score the generated texts
 ```
 
-Scripts that call Claude (`pontuar_textos.py`, `esqueleto.py`,
-`claude_fatos.py`, `juiz_qualidade.py`) **cost money**. They call Claude
+Scripts that call Claude (`punctuate_texts.py`, `outline.py`,
+`claude_facts.py`, `quality_judge.py`) **cost money**. They call Claude
 through Amazon Bedrock (`us-east-1`), with the credentials of your AWS session.
-Docstrings mention `~/llm-learning/.venv/bin/python` because the study shared
-that environment; `pip install -r requirements.txt` gives you the same.
 The Kaggle training reads a dataset that is private to the author: build
-`autores.jsonl` with `metodos/lora.py`, upload it as your own Kaggle dataset
+`authors.jsonl` (one line per author with train/valid chat examples and test
+prompts), upload it as your own Kaggle dataset
 and change the `getomaz/...` ids before pushing the kernel.
 
 ## Data and licenses
@@ -115,7 +114,7 @@ and change the `getomaz/...` ids before pushing the kernel.
 - **Data is not redistributed here.** The scripts download it:
   [YouTube-Commons](https://huggingface.co/datasets/PleIAs/YouTube-Commons)
   (transcripts of CC BY videos; the creators are credited by channel name in
-  `avaliacao/autores.json`) and
+  `evaluation/authors.json`) and
   [BlogSet-BR](https://huggingface.co/datasets/eduagarcia/blogset-br)
   (Apache-2.0).
 - **No adapters are published.** Models that imitate a real person's voice
@@ -128,11 +127,6 @@ and change the `getomaz/...` ids before pushing the kernel.
 Claude, by Anthropic, is used as data generator, baseline and judge under an
 express authorization for this project (section D.4 of Anthropic's Commercial
 Terms); scope and conditions are in
-[docs/autorizacao-anthropic.md](docs/autorizacao-anthropic.md).
+[docs/anthropic-authorization.md](docs/anthropic-authorization.md).
 
 This project is **not an Anthropic product and is not endorsed by Anthropic.**
-
-## Language
-
-Code, comments and the study log are in Portuguese. This README is in English
-for reach.
