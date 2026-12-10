@@ -316,3 +316,9 @@ não usa a régua, para não ser circular). Montagem: `metodos/rodada2.py`.
   Claude na mesma tarefa para saber quanto disso é limite do 4B e quanto é limite do teste.
 - Próximo teste sugerido: dar os fatos (notas do criador ou esqueleto com fatos) e medir também o Claude como
   referência de qualidade.
+
+**É só bordão?** Teste sem custo: tirar as primeiras e as últimas 80 palavras de cada texto (aberturas e
+despedidas, onde ficam os bordões) e passar a régua de novo (`resultados/pontuacao_r2_12_miolo.json`).
+LoRA rodada 2 no miolo: en +109%, es +122%, fr +83%, pt +23% (média +84%); 5-shot: +75%, +63%, +68%, +67%
+(média +68%). O sinal de voz continua no meio do texto: não é só bordão. Limites que continuam: a régua mede
+estilo de superfície, foi treinada nos mesmos textos que o LoRA e nenhum humano avaliou ainda.
