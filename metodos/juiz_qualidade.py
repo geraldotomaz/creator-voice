@@ -33,7 +33,11 @@ def main():
     for lin in FORMATO:
         for l in open(RAIZ / f"dados/avaliacao/{lin}.jsonl"):
             a = json.loads(l); titulos[a["video_id"]] = a["titulo"]
-    saida = RAIZ / "resultados/qualidade.jsonl"
+    import os
+    fatos = {}
+    if os.environ.get("FATOS"):  # teste com fatos: o juiz confere o texto contra os fatos dados
+        fatos = {json.loads(l)["video_id"]: json.loads(l)["fatos"] for l in open(RAIZ / "resultados/fatos.jsonl")}
+    saida = RAIZ / os.environ.get("SAIDA_QUALIDADE", "resultados/qualidade.jsonl")
     feitos = {(json.loads(l)["metodo"], json.loads(l)["video_id"], json.loads(l).get("amostra", 0))
               for l in open(saida)} if saida.exists() else set()
     itens = []
@@ -45,7 +49,9 @@ def main():
     c, trava, gasto = AnthropicBedrock(aws_region="us-east-1"), threading.Lock(), [0.0]
 
     def julgar(x):
-        pedido = (f"Requested: {FORMATO[x['lingua']]} about \"{titulos[x['video_id']]}\".\n\n<draft>\n{x['texto'][:6000]}\n</draft>\n\n"
+        extra = (f"\nFacts the writer was given (the draft should cover them; anything beyond them counts as "
+                 f"invented):\n{fatos[x['video_id']]}\n" if x["video_id"] in fatos else "")
+        pedido = (f"Requested: {FORMATO[x['lingua']]} about \"{titulos[x['video_id']]}\".{extra}\n\n<draft>\n{x['texto'][:6000]}\n</draft>\n\n"
                   "Criteria:\n" + "\n".join(f"- {k}: {v}" for k, v in CRITERIOS.items()) +
                   "\nAlso give nota: overall quality 1 (unusable) to 5 (ready to publish). Explain briefly in Portuguese.")
         r = c.messages.create(model=MODELO, max_tokens=1500, system=SISTEMA, messages=[{"role": "user", "content": pedido}],

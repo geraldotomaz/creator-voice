@@ -322,3 +322,24 @@ despedidas, onde ficam os bordões) e passar a régua de novo (`resultados/pontu
 LoRA rodada 2 no miolo: en +109%, es +122%, fr +83%, pt +23% (média +84%); 5-shot: +75%, +63%, +68%, +67%
 (média +68%). O sinal de voz continua no meio do texto: não é só bordão. Limites que continuam: a régua mede
 estilo de superfície, foi treinada nos mesmos textos que o LoRA e nenhum humano avaliou ainda.
+
+## Teste com fatos: o nosso LoRA contra o Claude (2026-12-10)
+
+Todos recebem os mesmos fatos de cada vídeo de teste (6 a 10 tópicos neutros, extraídos pelo Sonnet da
+transcrição real, como se fossem as anotações do criador; `metodos/claude_fatos.py`). 12 autores, 60 textos por
+método. Juiz de qualidade com os fatos no pedido (o que passa deles conta como invenção).
+
+| Método | Voz (régua, gap) | Cópia | Nota (1–5) | Coerente | Sem invenção | Usável |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.5, sem exemplos | +61% | 2% | 4,40 | 100% | 65% | 98% |
+| **Claude Opus 5.5, 5 exemplos do criador** | **+97%** | 8% | 3,78 | 98% | 42% | **82%** |
+| Nosso LoRA (rodada 2) + fatos | +90% | 7% | 1,72 | 30% | 27% | 5% |
+
+Voz por língua (en/es/fr/pt): Claude 5-shot +82/+104/+94/+107; LoRA +115/+85/+85/+76.
+
+**Conclusão:** o Claude com 5 exemplos do criador empata ou ganha na voz e é muito superior em qualidade
+(82% usável contra 5%). Os fatos inflam a régua de todos (até o Claude sem exemplos sobe de +27%, nível do
+modelo pequeno sem fatos, para +61%), porque trazem nomes e temas do autor. O LoRA de 4B, como está, não
+compete com o Claude para escrever o texto final. Caminhos que sobram: modelo maior; o LoRA só reescrevendo
+na voz um texto que o Claude escreveu (edição em vez de geração); ou o produto usar o Claude com os
+exemplos do criador e diferenciar em outra coisa (fluxo, memória da voz, feedback do criador).
