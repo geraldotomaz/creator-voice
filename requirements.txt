@@ -1,0 +1,12 @@
+# Authorship ruler, data preparation and scoring
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scikit-learn==1.9.1
+huggingface-hub==2.6.0
+# Local generation with Qwen3.5-4B (Apple Silicon Mac)
+mlx-lm==0.32.2
+# Claude (direct API or Amazon Bedrock): fact extraction, quality judge, baselines
+anthropic==2.18.0
+boto3==1.44.21
+# metodos/kaggle_lora.py runs on Kaggle images, which already ship torch, transformers and peft.

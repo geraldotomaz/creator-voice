@@ -5,3 +5,4 @@ dados/
 resultados/
 adaptadores/
 __pycache__/
+resultados-*.log
